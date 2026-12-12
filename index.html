@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stick Man — Flip & Speak Cards (1–7)</title>
+  <style>
+    :root {
+      --primary: #1D4ED8;
+      --primary-dark: #1E3A8A;
+      --primary-light: #DBEAFE;
+      --accent: #B91C1C;
+      --accent-light: #FEE2E2;
+      --forest: #15803D;
+      --forest-light: #DCFCE7;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --radius: 20px;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Nunito", "Fredoka", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Start Gate */
+    .start-gate {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .start-gate .big-emojis {
+      font-size: 3rem;
+      line-height: 1.1;
+    }
+
+    .start-gate h2 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      font-weight: 900;
+    }
+
+    .start-gate p {
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .primary-cta {
+      min-height: 54px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .primary-cta:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Main Card Stage */
+    .deck-stage {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Quick Card Selector Pills (1-7) */
+    .card-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .strip-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .strip-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .strip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* 3D Flip Card */
+    .flip-scene {
+      perspective: 1200px;
+      width: 100%;
+      min-height: 390px;
+    }
+
+    .flip-card {
+      width: 100%;
+      min-height: 390px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      border: 2px solid #BFDBFE;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .card-front {
+      background: linear-gradient(160deg, #FFFFFF 0%, #EFF6FF 100%);
+    }
+
+    .card-back {
+      background: linear-gradient(160deg, #F0FDF4 0%, #DCFCE7 100%);
+      border-color: #86EFAC;
+      transform: rotateY(180deg);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .card-back .card-badge {
+      background: #BBF7D0;
+      color: #14532D;
+    }
+
+    .hero-art {
+      width: 190px;
+      height: 190px;
+      border-radius: 26px;
+      background: #FFFFFF;
+      border: 2px solid #BFDBFE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.08);
+    }
+
+    .hero-art.dark-bg {
+      background: #0F172A;
+      border-color: #334155;
+    }
+
+    .hero-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hero-art .fallback-emoji {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    .back-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 2px solid #86EFAC;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .back-thumb.dark-bg {
+      background: #0F172A;
+      border-color: #334155;
+    }
+
+    .back-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .flip-hint {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .speech-quote {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #14532D;
+      line-height: 1.45;
+      max-width: 660px;
+    }
+
+    .speaking-status {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--forest);
+      min-height: 22px;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .speak-action-btn {
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: none;
+      background: var(--forest);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .speak-action-btn:hover {
+      background: #166534;
+    }
+
+    .speak-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (max-width: 640px) {
+      .card-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .speech-quote {
+        font-size: 1.06rem;
+      }
+
+      .hero-art {
+        width: 160px;
+        height: 160px;
+      }
+
+      .flip-scene,
+      .flip-card {
+        min-height: 410px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .deck-stage {
+        padding: 14px;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-group {
+        justify-content: space-between;
+      }
+
+      .speak-action-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🪵</div>
+        <div>
+          <h1>Stick Man Talking Cards</h1>
+          <span>Cards 1–7 • Tap to Flip & Listen</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="accentBtn" class="pill-btn" type="button" title="Switch UK or US English voice">
+          🇬🇧 UK Voice
+        </button>
+        <button id="speedBtn" class="pill-btn" type="button" title="Toggle slower speech for young learners">
+          🐢 Slow: Off
+        </button>
+      </div>
+    </header>
+
+    <!-- Audio unlock start screen -->
+    <section id="startGate" class="start-gate">
+      <div class="big-emojis" aria-hidden="true">🌳🐕🪵👧🦢</div>
+      <h2>Stick Man Character Flip Cards (1–7)</h2>
+      <p>
+        Tap any card to flip it over and hear the character’s speech out loud.
+        Includes <strong>Family Tree</strong>, <strong>Dog</strong>, <strong>Stick Man’s Answer to Dog</strong>,
+        <strong>Girl with Pooh-stick</strong>, <strong>Stick Man’s Answer to Girl</strong>, <strong>Swan</strong>, and <strong>Stick Man’s Answer to Swan</strong>.
+      </p>
+      <button id="startBtn" class="primary-cta" type="button">
+        🔊 Start & Enable Voice
+      </button>
+    </section>
+
+    <!-- Main Flip Deck -->
+    <main id="deckStage" class="deck-stage hidden">
+      <div id="cardStrip" class="card-strip" aria-label="Jump to Card 1 through 7"></div>
+
+      <div class="flip-scene">
+        <div id="flipCard" class="flip-card" role="button" tabindex="0" aria-label="Tap card to flip and speak">
+          <!-- Front Face -->
+          <div class="card-face card-front">
+            <span id="frontNumberBadge" class="card-badge">Card 1 of 7</span>
+            <div id="heroArt" class="hero-art"></div>
+            <h2 id="heroTitle" class="card-title">1. Family Tree</h2>
+            <p class="flip-hint">Tap card (or press Space) to flip & hear speech</p>
+          </div>
+
+          <!-- Back Face -->
+          <div class="card-face card-back">
+            <span id="backSpeakerBadge" class="card-badge">Narrator • Family Tree</span>
+            <div id="backThumb" class="back-thumb"></div>
+            <p id="speechText" class="speech-quote">
+              “Stick Man lives in the family tree with his Stick Lady Love and their stick children three.”
+            </p>
+            <div id="speakingStatus" class="speaking-status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="nav-group">
+          <button id="prevBtn" class="nav-btn" type="button">◀ Prev</button>
+          <button id="nextBtn" class="nav-btn" type="button">Next ▶</button>
+        </div>
+
+        <div class="nav-group">
+          <button id="flipBtn" class="nav-btn" type="button">🔄 Flip</button>
+          <button id="speakBtn" class="speak-action-btn" type="button">🔊 Speak Again</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    /* =========================================================================
+       CARDS 1–7 DATA
+       Keep image files in the same folder as this HTML file.
+       ========================================================================= */
+    const CARDS_DATA = [
+      {
+        num: 1,
+        title: "1. Family Tree",
+        speaker: "Narrator • Family Tree",
+        image: "family tree.jpg",
+        darkFrame: true,
+        emoji: "🌳",
+        speech: "Stick Man lives in the family tree with his Stick Lady Love and their stick children three."
+      },
+      {
+        num: 2,
+        title: "2. Dog",
+        speaker: "The Dog",
+        image: "dog.png",
+        darkFrame: false,
+        emoji: "🐕",
+        speech: "A stick! barks the dog. An excellent stick! The right kind of stick for my favourite trick. I’ll fetch it and drop it, and fetch it — and then I’ll drop it and fetch it and drop it again."
+      },
+      {
+        num: 3,
+        title: "3. Stick Man's Answer to Dog",
+        speaker: "Stick Man (to Dog)",
+        image: "Stick Man.png",
+        darkFrame: false,
+        emoji: "🪵",
+        speech: "I’m not a stick! Why can’t you see, I’m Stick Man, I’m Stick Man, I’M STICK MAN, that’s me, and I want to go home to the family tree!"
+      },
+      {
+        num: 4,
+        title: "4. Girl with Pooh-Stick",
+        speaker: "The Girl",
+        image: "girl with Stick Man.jpg",
+        darkFrame: true,
+        emoji: "👧",
+        speech: "A stick! The right kind of Pooh-stick for winning the race! Has everyone got one? Get ready to throw. It’s 1, 2, 3 — into the river they go!"
+      },
+      {
+        num: 5,
+        title: "5. Stick Man's Answer to Girl",
+        speaker: "Stick Man (to Girl)",
+        image: "Stick Man.png",
+        darkFrame: false,
+        emoji: "🪵",
+        speech: "I’m not a Pooh-stick! Why can’t they see, I’m Stick Man, I’m Stick Man, I’M STICK MAN, that’s me, and I’m heading away from the family tree!"
+      },
+      {
+        num: 6,
+        title: "6. Swan",
+        speaker: "The Swan",
+        image: "swans.png",
+        darkFrame: false,
+        emoji: "🦢",
+        speech: "A twig! This twig is the best! It’s the right kind of twig to weave into my nest."
+      },
+      {
+        num: 7,
+        title: "7. Stick Man's Answer to Swan",
+        speaker: "Stick Man (to Swan)",
+        image: "Stick Man.png",
+        darkFrame: false,
+        emoji: "🪵",
+        speech: "I’m not a twig! Why can’t they see, I’m Stick Man, I’m Stick Man, I’M STICK MAN, that’s me, and I long to be back in the family tree."
+      }
+    ];
+
+    const state = {
+      started: false,
+      currentIndex: 0,
+      flipped: false,
+      accent: "en-GB",
+      slow: false,
+      voices: []
+    };
+
+    const el = {
+      startGate: document.getElementById("startGate"),
+      startBtn: document.getElementById("startBtn"),
+      deckStage: document.getElementById("deckStage"),
+      cardStrip: document.getElementById("cardStrip"),
+      flipCard: document.getElementById("flipCard"),
+      frontNumberBadge: document.getElementById("frontNumberBadge"),
+      heroArt: document.getElementById("heroArt"),
+      heroTitle: document.getElementById("heroTitle"),
+      backSpeakerBadge: document.getElementById("backSpeakerBadge"),
+      backThumb: document.getElementById("backThumb"),
+      speechText: document.getElementById("speechText"),
+      speakingStatus: document.getElementById("speakingStatus"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      flipBtn: document.getElementById("flipBtn"),
+      speakBtn: document.getElementById("speakBtn"),
+      accentBtn: document.getElementById("accentBtn"),
+      speedBtn: document.getElementById("speedBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        state.voices = window.speechSynthesis.getVoices();
+      }
+    }
+    loadVoices();
+    if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.add("hidden"), 2400);
+    }
+
+    function renderCharacterMedia(container, card, isThumb) {
+      container.innerHTML = "";
+      container.classList.toggle("dark-bg", Boolean(card.darkFrame));
+
+      const img = document.createElement("img");
+      img.src = encodeURI(card.image);
+      img.alt = card.title;
+      img.onerror = () => {
+        container.classList.remove("dark-bg");
+        container.innerHTML = `<span class="fallback-emoji" style="${isThumb ? "font-size:2rem;" : ""}">${card.emoji}</span>`;
+      };
+      container.appendChild(img);
+    }
+
+    function speakCurrentCard() {
+      const card = CARDS_DATA[state.currentIndex];
+      if (!("speechSynthesis" in window)) {
+        el.speakingStatus.textContent = "Read aloud together!";
+        showToast("🔇 Speech synthesis not available in this browser.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(card.speech);
+      utter.lang = state.accent;
+      utter.rate = state.slow ? 0.75 : 0.9;
+      utter.pitch = card.speaker.startsWith("The Dog") ? 1.15 : card.speaker.startsWith("Stick Man") ? 1.02 : 1.06;
+
+      const voice =
+        state.voices.find((v) => v.lang === state.accent && !v.localService) ||
+        state.voices.find((v) => v.lang.startsWith(state.accent.slice(0, 2)));
+      if (voice) utter.voice = voice;
+
+      utter.onstart = () => {
+        el.speakingStatus.textContent = "🔊 Speaking...";
+      };
+      utter.onend = () => {
+        el.speakingStatus.textContent = "";
+      };
+      utter.onerror = () => {
+        el.speakingStatus.textContent = "";
+        showToast("🔊 Tap 'Speak Again' to hear the line.");
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderStrip() {
+      el.cardStrip.innerHTML = "";
+      CARDS_DATA.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === state.currentIndex ? "strip-btn active" : "strip-btn";
+        btn.textContent = `#${c.num}`;
+        btn.title = c.title;
+        btn.addEventListener("click", () => {
+          goToCard(idx, false);
+        });
+        el.cardStrip.appendChild(btn);
+      });
+    }
+
+    function renderCard() {
+      const card = CARDS_DATA[state.currentIndex];
+      el.frontNumberBadge.textContent = `Card ${card.num} of ${CARDS_DATA.length}`;
+      renderCharacterMedia(el.heroArt, card, false);
+      el.heroTitle.textContent = card.title;
+
+      el.backSpeakerBadge.textContent = card.speaker;
+      renderCharacterMedia(el.backThumb, card, true);
+      el.speechText.textContent = `“${card.speech}”`;
+      el.speakingStatus.textContent = "";
+
+      el.flipCard.classList.toggle("is-flipped", state.flipped);
+      el.prevBtn.disabled = state.currentIndex === 0;
+      el.nextBtn.disabled = state.currentIndex === CARDS_DATA.length - 1;
+      renderStrip();
+    }
+
+    function goToCard(index, autoSpeakFlipped = false) {
+      if (index < 0 || index >= CARDS_DATA.length) return;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.currentIndex = index;
+      state.flipped = false;
+      renderCard();
+      if (autoSpeakFlipped && state.started) {
+        setTimeout(() => {
+          state.flipped = true;
+          el.flipCard.classList.add("is-flipped");
+          speakCurrentCard();
+        }, 120);
+      }
+    }
+
+    function toggleFlip() {
+      if (!state.started) return;
+      state.flipped = !state.flipped;
+      el.flipCard.classList.toggle("is-flipped", state.flipped);
+      if (state.flipped) {
+        speakCurrentCard();
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        el.speakingStatus.textContent = "";
+      }
+    }
+
+    el.startBtn.addEventListener("click", () => {
+      state.started = true;
+      el.startGate.classList.add("hidden");
+      el.deckStage.classList.remove("hidden");
+      renderCard();
+    });
+
+    el.flipCard.addEventListener("click", toggleFlip);
+    el.flipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleFlip();
+    });
+
+    el.speakBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!state.flipped) {
+        state.flipped = true;
+        el.flipCard.classList.add("is-flipped");
+      }
+      speakCurrentCard();
+    });
+
+    el.prevBtn.addEventListener("click", () => goToCard(state.currentIndex - 1, false));
+    el.nextBtn.addEventListener("click", () => goToCard(state.currentIndex + 1, false));
+
+    el.accentBtn.addEventListener("click", () => {
+      state.accent = state.accent === "en-GB" ? "en-US" : "en-GB";
+      el.accentBtn.textContent = state.accent === "en-GB" ? "🇬🇧 UK Voice" : "🇺🇸 US Voice";
+      if (state.started && state.flipped) speakCurrentCard();
+    });
+
+    el.speedBtn.addEventListener("click", () => {
+      state.slow = !state.slow;
+      el.speedBtn.classList.toggle("active", state.slow);
+      el.speedBtn.textContent = state.slow ? "🐢 Slow: On" : "🐢 Slow: Off";
+      if (state.started && state.flipped) speakCurrentCard();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!state.started) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggleFlip();
+      } else if (e.code === "ArrowRight") {
+        goToCard(state.currentIndex + 1, false);
+      } else if (e.code === "ArrowLeft") {
+        goToCard(state.currentIndex - 1, false);
+      }
+    });
+  </script>
+</body>
+</html>
